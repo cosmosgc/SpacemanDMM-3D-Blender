@@ -94,7 +94,13 @@ to boost, Space to rise, or Q to descend. Esc releases the mouse in either mode.
 Walk mode lazily indexes floor and wall geometry with three-mesh-bvh; the viewer
 releases the previous map's resources when changing map or quality.
 The **Performance mode** checkbox loads a separate optimized GLB when available;
-it does not replace the high-fidelity file.
+it reflects the selected map's available exports and is disabled when there is
+only one quality. Downloads show byte progress, and failed requests can be retried.
+Use **Orbit** to return from first-person controls, **Top view** for an overhead
+layout, and **Reset** to reframe the map. Camera framing adapts to the viewport.
+**Copy link** shares the selected map and quality through `?map=…&quality=…`;
+if clipboard access is unavailable, a selected URL field appears for manual copying.
+On touch screens, use one finger to orbit and two fingers to zoom or pan.
 Serve the page over HTTP (rather than opening it as a `file://` URL) so the
 browser can fetch the map index and GLB files. Three.js is loaded from jsDelivr.
 
@@ -105,7 +111,7 @@ served directly by GitHub Pages:
 
 1. Export the maps you want to publish with **GLB files** set to **Performance
    only** (smaller downloads) or **Both versions**.
-2. Commit `index.html`, `viewer_resources.js`, and `output/` — the map index, each
+2. Commit `index.html`, `viewer_resources.js`, `viewer_loading.js`, and `output/` — the map index, each
    map's `*.glb`, and its `.blend` project. The viewer only downloads the GLB;
    the Blender file is there so visitors can inspect or edit the scene.
 3. In the repository settings, set Pages to deploy from the branch root.
@@ -129,6 +135,15 @@ Get-ChildItem "C:\ss13\codebase\_maps" -Filter *.dmm -Recurse
 - Raised, DMI-textured blocks for closed turfs/walls.
 - Walls use type-specific DMI sprites, honor mapped `icon` and `icon_state`
   overrides, and select connected junction frames when available.
+- Turf textures use their mapped or inherited `dir`, so directional flooring and
+  wall sprites select the correct DMI frame.
+- Static `color` and `alpha` are preserved on terrain, sprites, doors, windows,
+  and fallback geometry. Supported colors are hex (`#RGB`, `#RGBA`, `#RRGGBB`,
+  `#RRGGBBAA`) and literal `rgb(r,g,b[,a])`; `color = null` resets an inherited
+  tint. Color alpha multiplies the atom's 0–255 alpha. Shared sprite meshes and
+  materials are separated by appearance in both editable and batched exports.
+- `/turf/template_noop` tiles produce no terrain: they represent unchanged
+  underlying turf in a map template. Objects placed on them are still exported.
 - A selectable collection hierarchy per z-level: `Space`, `Floors`, `Plating`,
   `Asteroid`, `Walls`, and `Entities` (`Doors`, `Windows`, `Tables`, `Machines`,
   `Objects`, `Wall Fixtures`, `Floor Fixtures`, `Floor surfaces`), plus `Underfloor`
@@ -183,6 +198,13 @@ Missing turf icons use fallback colors; check
 the object proxies and wall-face culling, while this app keeps Blender as the
 native scene builder and textured GLB exporter.
 
+The texture report also includes tinted/translucent object and turf counts,
+`noop_turfs_skipped`, and `unresolved_appearance` for unsupported color/alpha
+constants or expressions. These retain the untinted/full-opacity fallback;
+DM runtime color matrices, animations, and expressions are not executed.
+Editable objects expose their resolved sRGB color/opacity as **DMM tint RGBA**.
+Regenerate exports to apply conversion changes to existing Blender/GLB files.
+
 ## Fixing a codebase-specific placement
 
 Edit `placement_rules.json` or choose a different file in the launcher:
@@ -223,7 +245,7 @@ The parser has no third-party Python dependencies:
 
 ```powershell
 python -m unittest discover -s tests
-node --test tests/test_viewer_resources.mjs
+node --test tests/test_viewer_*.mjs
 ```
 
 For actual Blender geometry checks (wall contact, horizontal networks, floor
@@ -231,4 +253,9 @@ surfaces, face normals, and matching high-fidelity/performance geometry):
 
 ```powershell
 blender --background --factory-startup --python-exit-code 1 --python tests/blender_placement_check.py
+blender --background --factory-startup --python-exit-code 1 --python tests/blender_appearance_check.py
 ```
+
+The appearance check builds its own DMI/DM/DMM fixture, compares geometry, UVs,
+normals and material assignments across editable/batched/performance-only scenes,
+reopens a packed `.blend`, and checks the exported GLB's color and alpha factors.

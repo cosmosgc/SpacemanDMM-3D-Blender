@@ -1,0 +1,27 @@
+"a" = (/turf/open/floor,/area/test)
+"b" = (/turf/closed/wall,/area/test)
+"c" = (/turf/open/space,/area/test)
+"d" = (/turf/template_noop,/area/test)
+"e" = (/obj/machinery/door/airlock,/turf/open/floor,/area/test)
+"f" = (/obj/structure/lattice/catwalk,/turf/open/space,/area/test)
+(1,1,1) = {"
+bbbbbbb
+baaaaab
+bacaaab
+baaeafb
+bbbbbbb
+"}
+(1,1,3) = {"
+bbbbbbb
+baaaaab
+baabaab
+baaaaab
+bbbbbbb
+"}
+(1,1,9) = {"
+ccccccc
+cacccac
+ccccccc
+ccccccc
+ccccccc
+"}

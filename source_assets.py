@@ -13,7 +13,7 @@ _INCLUDE = re.compile(r'^\s*#include\s+"([^"]+)"', re.IGNORECASE)
 _TYPE = re.compile(r"^(/(?:turf|obj)(?:/[A-Za-z0-9_]+)*)\s*(?://.*)?$")
 _FIELD = re.compile(
     r"^(?:var/)?(icon|icon_state|base_icon_state|parent_type|name|dir|pixel_x|pixel_y|"
-    r"pixel_z|layer|plane|piping_layer|hide|invisibility)\s*=\s*(.*?)\s*$"
+    r"pixel_z|layer|plane|piping_layer|hide|invisibility|color|alpha)\s*=\s*(.*?)\s*$"
 )
 _DIRECTIONAL = re.compile(r"^MAPPING_DIRECTIONAL_HELPERS\((/[\w/]+),\s*([^)]*)\)")
 _STRING = re.compile(r'^"((?:\\.|[^"\\])*)"$')

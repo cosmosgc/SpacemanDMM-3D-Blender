@@ -60,6 +60,14 @@ class DmmParserTests(unittest.TestCase):
         self.assertEqual(values["icon_state"], "custom")
         self.assertEqual(values["piping_layer"], "2")
 
+    def test_preserves_turf_direction_and_both_kinds_of_tint(self):
+        text = FIXTURE.replace("dir = 4", 'dir = 4; color = "#ff8800"; alpha = 128')
+        text = text.replace("/turf/closed/wall,", '/turf/closed/wall{dir = WEST; color = null; alpha = 200},')
+        wall = next(cell for cell in parse_dmm_text(text).cells if cell.objects)
+        self.assertEqual(wall.turf_overrides, {"dir": "WEST", "color": "null", "alpha": "200"})
+        self.assertEqual(wall.object_overrides[0]["color"], "#ff8800")
+        self.assertEqual(wall.object_overrides[0]["alpha"], "128")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 
@@ -19,6 +19,7 @@ class Cell:
     area: str | None = None
     object_directions: tuple[int | None, ...] = ()
     object_overrides: tuple[dict[str, str], ...] = ()
+    turf_overrides: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -133,7 +134,8 @@ def _parse_symbols(text: str):
                 key: _literal_override(value) if _literal_override(value) is not None else value
                 for key, value in fields.items()
                 if key in ("name", "icon", "icon_state", "dir", "pixel_x", "pixel_y",
-                           "pixel_z", "layer", "plane", "piping_layer", "hide", "invisibility")
+                           "pixel_z", "layer", "plane", "piping_layer", "hide", "invisibility",
+                           "color", "alpha")
             })
             direction = fields.get("dir")
             direction = {"NORTH": "1", "SOUTH": "2", "EAST": "4", "WEST": "8",
@@ -145,7 +147,10 @@ def _parse_symbols(text: str):
         symbols[match.group(1)] = (
             paths[turf_index], tuple(objects), _literal_override(overrides.get("icon", "")),
             _literal_override(overrides.get("icon_state", "")), area, tuple(directions),
-            tuple(object_overrides),
+            tuple(object_overrides), {
+                key: _literal_override(value) if _literal_override(value) is not None else value
+                for key, value in overrides.items() if key in ("dir", "color", "alpha")
+            },
         )
     if not symbols:
         raise ValueError("No DMM symbol definitions found")
@@ -182,7 +187,7 @@ def parse_dmm_text(text: str) -> DmmMap:
                     raise ValueError(
                         f"Map at ({origin_x},{origin_y},{z}) uses unknown symbol {key!r}"
                     )
-                turf, objects, turf_icon, turf_icon_state, area, directions, overrides = symbols[key]
+                turf, objects, turf_icon, turf_icon_state, area, directions, overrides, turf_overrides = symbols[key]
                 cells.append(
                     Cell(
                         x=origin_x + column // symbol_width,
@@ -195,6 +200,7 @@ def parse_dmm_text(text: str) -> DmmMap:
                         area=area,
                         object_directions=directions,
                         object_overrides=overrides,
+                        turf_overrides=turf_overrides,
                     )
                 )
     if not found_blocks:

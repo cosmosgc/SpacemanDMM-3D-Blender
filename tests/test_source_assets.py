@@ -58,6 +58,8 @@ class SourceDefaultsTests(unittest.TestCase):
 \tname = "air alarm"
 \ticon = 'icons/wall.dmi'
 \ticon_state = "alarm"
+\tcolor = "#52B4E9"
+\talpha = 128
 /obj/machinery/airalarm/update_name()
 \tname = "temporary runtime name"
 /obj/custom_panel
@@ -77,6 +79,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/custom_panel, 27)
             self.assertEqual(values["icon_state"], "alarm")
             self.assertEqual(values["pixel_y"], "27")
             self.assertEqual(values["dir"], "1")
+            self.assertEqual(values["color"], "#52B4E9")
+            self.assertEqual(values["alpha"], "128")
             self.assertIn("/obj/machinery/airalarm", values["_type_chain"])
             self.assertEqual(assets.properties("/obj/custom_panel")["pixel_y"], "4")
 

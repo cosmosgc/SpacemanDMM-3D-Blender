@@ -31,6 +31,7 @@ GLB_MODES = {
     "Both versions": "both",
     "None": "none",
 }
+GAME_TARGETS = {"None": "none", "Doom (GZDoom)": "doom", "VRChat (Unity)": "vrchat", "Doom + VRChat": "both"}
 
 
 def _registered_blender() -> str:
@@ -128,6 +129,7 @@ class MapLauncher(tk.Tk):
         if not self.chunk_size_var.get().isdigit() or int(self.chunk_size_var.get()) <= 0:
             self.chunk_size_var.set("32")
         self.glb_var = tk.StringVar(value=remembered(saved, "glb_files", tuple(GLB_MODES), "Match Blender"))
+        self.game_var = tk.StringVar(value=remembered(saved, "game_target", tuple(GAME_TARGETS), "None"))
         self.status_var = tk.StringVar(value="Select a map to begin.")
         self.progress_var = tk.StringVar(value="Ready")
 
@@ -147,6 +149,7 @@ class MapLauncher(tk.Tk):
             "organize_by": self.layout_var.get(),
             "chunk_size": self.chunk_size_var.get(),
             "glb_files": self.glb_var.get(),
+            "game_target": self.game_var.get(),
         })
 
     def _close(self):
@@ -241,6 +244,14 @@ class MapLauncher(tk.Tk):
             state="readonly", width=24,
         )
         glb_mode.grid(row=3, column=1, sticky="w", pady=(7, 0))
+        ttk.Label(controls, text="Game exports").grid(row=4, column=0, sticky="w", pady=(7, 0))
+        ttk.Combobox(
+            controls, textvariable=self.game_var, values=tuple(GAME_TARGETS),
+            state="readonly", width=24,
+        ).grid(row=4, column=1, sticky="w", pady=(7, 0))
+        ttk.Label(controls, text="Stacked floors · collision · spawn / travel points").grid(
+            row=4, column=2, columnspan=2, sticky="w", padx=(12, 0), pady=(7, 0)
+        )
 
         def update_layout(_event):
             high = (self.export_var.get() != "Performance only (fast)"
@@ -512,6 +523,7 @@ class MapLauncher(tk.Tk):
         elif self.export_var.get() == "Performance only (fast)":
             command.append("--performance-only")
         command.extend(("--glb", GLB_MODES[self.glb_var.get()]))
+        command.extend(("--game-target", GAME_TARGETS[self.game_var.get()]))
         command.extend(("--organize-by", self.layout_var.get().split()[0].lower()))
         rules_path = Path(self.placement_var.get()).expanduser()
         try:
