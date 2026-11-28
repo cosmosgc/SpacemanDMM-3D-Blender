@@ -8,6 +8,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -31,7 +32,8 @@ GLB_MODES = {
     "Both versions": "both",
     "None": "none",
 }
-GAME_TARGETS = {"None": "none", "Doom (GZDoom)": "doom", "VRChat (Unity)": "vrchat", "Doom + VRChat": "both"}
+GAME_TARGETS = {"None": "none", "Doom (GZDoom)": "doom", "Doom only (Python)": "doom_only",
+                "VRChat (Unity)": "vrchat", "Doom + VRChat": "both"}
 
 
 def _registered_blender() -> str:
@@ -130,6 +132,7 @@ class MapLauncher(tk.Tk):
             self.chunk_size_var.set("32")
         self.glb_var = tk.StringVar(value=remembered(saved, "glb_files", tuple(GLB_MODES), "Match Blender"))
         self.game_var = tk.StringVar(value=remembered(saved, "game_target", tuple(GAME_TARGETS), "None"))
+        self.doom_portals_var = tk.BooleanVar(value=saved.get("doom_debug_portals") == "true")
         self.status_var = tk.StringVar(value="Select a map to begin.")
         self.progress_var = tk.StringVar(value="Ready")
 
@@ -150,6 +153,7 @@ class MapLauncher(tk.Tk):
             "chunk_size": self.chunk_size_var.get(),
             "glb_files": self.glb_var.get(),
             "game_target": self.game_var.get(),
+            "doom_debug_portals": "true" if self.doom_portals_var.get() else "false",
         })
 
     def _close(self):
@@ -249,7 +253,7 @@ class MapLauncher(tk.Tk):
             controls, textvariable=self.game_var, values=tuple(GAME_TARGETS),
             state="readonly", width=24,
         ).grid(row=4, column=1, sticky="w", pady=(7, 0))
-        ttk.Label(controls, text="Stacked floors · collision · spawn / travel points").grid(
+        ttk.Checkbutton(controls, text="Doom: debug travel lamps", variable=self.doom_portals_var).grid(
             row=4, column=2, columnspan=2, sticky="w", padx=(12, 0), pady=(7, 0)
         )
 
@@ -482,7 +486,8 @@ class MapLauncher(tk.Tk):
         blender_text = self.blender_var.get().strip()
         codebase_text = self.codebase_var.get().strip()
         output = Path(self.output_var.get()).expanduser()
-        if not blender_text:
+        doom_only = GAME_TARGETS[self.game_var.get()] == "doom_only"
+        if not blender_text and not doom_only:
             messagebox.showerror("Blender not set", "Choose your Blender executable first.")
             return
         if not codebase_text:
@@ -490,7 +495,7 @@ class MapLauncher(tk.Tk):
             return
         blender = Path(blender_text).expanduser()
         codebase = Path(codebase_text).expanduser()
-        if not blender.is_file():
+        if not blender.is_file() and not doom_only:
             messagebox.showerror("Blender not found", f"Could not find:\n{blender}")
             return
         if not (codebase / "tgstation.dme").is_file():
@@ -536,11 +541,22 @@ class MapLauncher(tk.Tk):
             messagebox.showerror("Invalid chunk size", "Chunk size must be a positive whole number.")
             return
         command.extend(("--chunk-size", self.chunk_size_var.get()))
+        if doom_only:
+            # pythonw does not expose stdout; use the sibling console interpreter.
+            python = Path(sys.executable)
+            if python.name.lower() == "pythonw.exe":
+                python = python.with_name("python.exe")
+            command = [str(python), "-u", str(PROJECT_DIR / "export_doom.py"),
+                       "--dmm", str(selected), "--codebase", str(codebase),
+                       "--output", str(output / selected.stem / "doom"),
+                       "--map-switch", self.switch_var.get(), "--placement-rules", str(rules_path)]
+        if self.doom_portals_var.get():
+            command.append("--debug-portals" if doom_only else "--doom-debug-portals")
         self.running = True
         self.cancel_requested = False
         self.started = monotonic()
         self._save_settings()
-        self.stage = "Starting Blender"
+        self.stage = "Starting Doom exporter" if doom_only else "Starting Blender"
         self.progress_var.set(self.stage)
         self.progress_bar.configure(value=0)
         self.generate_button.configure(state="disabled")
@@ -558,7 +574,7 @@ class MapLauncher(tk.Tk):
                 try:
                     self.process.terminate()
                 except OSError as error:
-                    self._append_log(f"\nCould not cancel Blender: {error}\n")
+                    self._append_log(f"\nCould not cancel export: {error}\n")
                     return
             self.cancel_requested = True
         self.cancel_button.configure(state="disabled")
@@ -625,7 +641,7 @@ class MapLauncher(tk.Tk):
                 elif kind == "cancelled":
                     self.progress_var.set(f"Export cancelled · {elapsed}")
                 else:
-                    self.progress_var.set("Could not run Blender")
+                    self.progress_var.set("Could not run exporter")
                     lines.append(f"\nERROR: {value}\n")
         if lines:
             self._append_log("".join(lines))

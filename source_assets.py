@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import struct
@@ -18,7 +18,7 @@ _FIELD = re.compile(
 _DIRECTIONAL = re.compile(r"^MAPPING_DIRECTIONAL_HELPERS\((/[\w/]+),\s*([^)]*)\)")
 _STRING = re.compile(r'^"((?:\\.|[^"\\])*)"$')
 _DMI_PATH = re.compile(r"""['"]([^'"]+\.dmi)['"]""", re.IGNORECASE)
-_FIELD_VALUE = re.compile(r'^\s*(?:state|width|height|dirs|frames)\s*=\s*(.*?)\s*$')
+_FIELD_VALUE = re.compile(r'^\s*(?:state|width|height|dirs|frames|delay|loop|rewind|movement)\s*=\s*(.*?)\s*$')
 _MAP_SWITCH = re.compile(r"^MAP_SWITCH\s*\((.*)\)\s*$", re.DOTALL)
 _DIRECTION_ORDER = (2, 1, 4, 8, 6, 10, 5, 9)
 
@@ -53,6 +53,10 @@ class DmiState:
     dirs: int
     frames: int
     first_frame: int
+    delays: tuple[float, ...] = ()
+    loop: int = 0
+    rewind: bool = False
+    movement: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,6 +67,7 @@ class DmiInfo:
     frame_width: int
     frame_height: int
     states: dict[str, DmiState]
+    movement_states: dict[str, DmiState] = field(default_factory=dict)
 
     def uv_rect(self, state_name: str, direction: int = 2) -> tuple[float, float, float, float] | None:
         state = self.states.get(state_name)
@@ -107,16 +112,22 @@ def _description(data: bytes, kind: bytes) -> str | None:
         _, separator, text = data.partition(b"\0")
         return text.decode("latin-1") if separator else None
     if kind == b"zTXt":
-        _, separator, rest = data.partition(b"\0")
-        if not separator or len(rest) < 2:
+        keyword, separator, rest = data.partition(b"\0")
+        if keyword != b"Description" or not separator or len(rest) < 2 or rest[0] != 0:
             return None
         return zlib.decompress(rest[1:]).decode("utf-8", errors="replace")
     if kind == b"iTXt":
-        fields = data.split(b"\0", 5)
-        if len(fields) != 6 or fields[0] != b"Description":
+        keyword, separator, rest = data.partition(b"\0")
+        if keyword != b"Description" or not separator or len(rest) < 2:
             return None
-        compressed = fields[1] == b"\x01"
-        content = zlib.decompress(fields[5]) if compressed else fields[5]
+        compressed, method = rest[:2]
+        if compressed not in (0, 1) or method != 0:
+            return None
+        _, language_end, rest = rest[2:].partition(b"\0")
+        _, translated_end, content = rest.partition(b"\0")
+        if not language_end or not translated_end:
+            return None
+        content = zlib.decompress(content) if compressed else content
         return content.decode("utf-8", errors="replace")
     return None
 
@@ -134,17 +145,19 @@ def read_dmi_info(path: str | Path) -> DmiInfo:
                 description = value
 
     frame_width, frame_height = 32, 32
-    state_data: list[tuple[str, int, int]] = []
+    state_data = []
     current_name: str | None = None
     current_dirs, current_frames = 1, 1
+    delays, loop, rewind, movement = (), 0, False, False
     for raw_line in (description or "").splitlines():
         line = raw_line.strip()
         if line.startswith("state = "):
             if current_name is not None:
-                state_data.append((current_name, current_dirs, current_frames))
+                state_data.append((current_name, current_dirs, current_frames, delays, loop, rewind, movement))
             match = _STRING.match(line[len("state = "):])
             current_name = match.group(1).replace(r"\"", '"').replace(r"\\", "\\") if match else ""
             current_dirs, current_frames = 1, 1
+            delays, loop, rewind, movement = (), 0, False, False
             continue
         match = _FIELD_VALUE.match(line)
         if not match:
@@ -159,19 +172,35 @@ def read_dmi_info(path: str | Path) -> DmiInfo:
             current_dirs = int(value)
         elif key == "frames":
             current_frames = int(value)
+        elif key == "delay":
+            delays = tuple(float(part.strip()) for part in value.split(","))
+        elif key == "loop":
+            loop = int(value)
+        elif key == "rewind":
+            rewind = bool(int(value))
+        elif key == "movement":
+            movement = bool(int(value))
     if current_name is not None:
-        state_data.append((current_name, current_dirs, current_frames))
+        state_data.append((current_name, current_dirs, current_frames, delays, loop, rewind, movement))
     states: dict[str, DmiState] = {}
+    movement_states: dict[str, DmiState] = {}
     first_frame = 0
-    for name, dirs, frames in state_data:
-        states[name] = DmiState(name, dirs, frames, first_frame)
+    for name, dirs, frames, delays, loop, rewind, movement in state_data:
+        if dirs not in (1, 4, 8) or frames < 1:
+            raise ValueError(f"Invalid DMI direction/frame count in {path}: {dirs}/{frames}")
+        target = movement_states if movement else states
+        target[name] = DmiState(name, dirs, frames, first_frame, delays, loop, rewind, movement)
         first_frame += dirs * frames
+    # Static exports prefer normal states when a DMI also provides a movement
+    # variant with the same name. Movement-only states remain resolvable.
+    for name, state in movement_states.items():
+        states.setdefault(name, state)
     if not states:
         states[""] = DmiState("", 1, 1, 0)
         frame_width, frame_height = image_width, image_height
-    if not image_width or not image_height or not frame_width or not frame_height:
+    if min(image_width, image_height, frame_width, frame_height) <= 0:
         raise ValueError(f"Invalid DMI dimensions in {path}")
-    return DmiInfo(path, image_width, image_height, frame_width, frame_height, states)
+    return DmiInfo(path, image_width, image_height, frame_width, frame_height, states, movement_states)
 
 
 def _literal(value: str) -> str | None:

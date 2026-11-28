@@ -47,7 +47,7 @@ class GameplayTests(unittest.TestCase):
 
     def test_solid_three_d_floors_and_height_aware_teleports(self):
         layout = make_layout(parse_dmm(FIXTURE).cells)
-        model, slabs = build_doom(layout)
+        model, slabs = build_doom(layout, debug_portals=True)
         self.assertTrue(slabs)
         for slab in slabs:
             self.assertLess(slab["bottom"], slab["top"])
@@ -78,7 +78,7 @@ class GameplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = export_doom(make_layout(parse_dmm(FIXTURE).cells), folder, "fixture")
             with zipfile.ZipFile(path) as archive:
-                data = archive.read("maps/MAP01.wad")
+                data = archive.read("MAP01.wad")
                 magic, count, directory = struct.unpack_from("<4sii", data)
                 self.assertEqual((magic, count), (b"PWAD", 3))
                 lumps = {}

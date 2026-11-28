@@ -81,6 +81,147 @@ scene, and `--chunk-size N` to change the chunk dimensions. The performance
 version is still batched by type and z-level.
 The exporter prints separate timings for asset indexing, scene building, and saving.
 
+## Game exports (Doom and VRChat)
+
+The same map can also be exported as a traversable game map. Choose
+**Game exports** in the launcher, or pass `--game-target` on the command line:
+
+```powershell
+blender --background --factory-startup --python-exit-code 1 --python generate_blender.py -- `
+  --dmm "C:\ss13\codebase\_maps\loopstation\loopstation.dmm" `
+  --codebase "C:\ss13\codebase" `
+  --output "output" `
+  --game-target both
+```
+
+`--game-target` accepts `none` (default), `doom`, `vrchat`, or `both`. Doom
+generation is pure Python; VRChat generation uses the Blender scene that the same
+run already builds. Both targets are written next to the normal export:
+
+```text
+output/<map>/
+  doom/
+    <map>.pk3          # GZDoom/Zandronum package (root-level MAP01.wad)
+    gameplay.json      # zones, spawns, decks, sectors, 3D-floor slabs
+    diagnostics.json   # per-object outcomes, fallbacks, unsupported features
+    provenance.json    # source revision, DMI/state/frame/direction, resource hashes
+    TEXTMAP.txt        # editable UDMF text for debugging
+    README.txt
+  vrchat/
+    <map>.vrchat.zip   # Unity-ready bundle
+    Assets/SS13Maps/...  # same bundle, unzipped for dropping into a project
+    README.txt
+  files/               # existing Blender/GLB export
+```
+
+### Doom
+
+Choose **Doom only (Python)** in the launcher to export without Blender, or run:
+
+```powershell
+python export_doom.py --dmm "C:\ss13\codebase\_maps\station.dmm" `
+  --codebase "C:\ss13\codebase" --output "output\station\doom" `
+  --placement-rules placement_rules.json --debug-portals
+```
+
+`--map-switch map|compile` matches the Blender resolver. `--strict-assets` rejects
+missing art, state fallbacks and unsupported appearance expressions. Omitting
+`--codebase` preserves the generated-texture blockout mode.
+
+The PK3 is a textured exploration map. Load it with a Doom II-compatible IWAD:
+
+```powershell
+gzdoom -iwad doom2.wad -file "output\loopstation\doom\loopstation.pk3" +map MAP01
+```
+
+`D:\Games\Doom` installations work too; the tested engine is Zandronum 3.1. The
+map lump is stored as a root-level `MAP01.wad` because Zandronum does not scan the
+`maps/` folder inside PK3s. Resolved DMI art supplies floors, walls and props;
+ceilings use neutral generated art. Floors include composited decals and exposed
+floor fixtures. Native prop aspect ratios, tint, opacity, mapped direction and
+placement offsets are preserved.
+
+DMI **animation frames, frame delays, rewind and directional views** are exported:
+props use DECORATE state sequences and 1/8-view Doom sprites (4-direction source
+art repeats its nearest view at diagonals). Floors/walls use ANIMDEFS; animated
+decals and flooring retain their independent timelines in composited textures.
+Timing is quantized to Doom's 35 Hz clock. Finite prop loops are retained; finite
+surface loops and movement-only state limitations are reported. Only the resolved
+icon state plays: switching to unrelated states through DM gameplay is not simulated.
+Resource naming is deterministic and sprites have valid bottom-center PNG pivots.
+The source parser retains every ordered atom and its original overrides, including
+unsupported expressions and mob types. Diagnostics account for each atom; the DMI
+catalog also records unused states and movement variants instead of discarding their
+metadata. Global object opacity uses actor alpha, while source pixel alpha is retained.
+
+Multiple source z-levels are kept: each deck becomes a solid 3D floor above the
+deck below it, with per-deck floor materials and open shafts retained. Source Z
+identities and their compact 128-unit deck mapping are recorded in the reports.
+Only **debug travel lamps** (`--debug-portals`, or `--doom-debug-portals` in the
+Blender CLI) connect every disconnected area in a cycle. Face a lamp and press
+**Use**. Without this opt-in, isolated regions are reported rather than inventing
+connections. `--start-zone N` selects an initial region from `gameplay.json`.
+Spawns avoid walls, void and solid prop proxies; upper destinations use Z-aware
+teleports.
+Solid glass and furniture also participate in region analysis, so a proxy blocking
+a narrow corridor produces separate reported regions.
+
+Not reproduced: SS13 mobs, machinery logic, objectives, and closed-door behavior.
+Airlocks use a static-open fallback. Windows/grilles have solid full-tile actor
+proxies; tables, closets, vending machines and computers use explicit smaller
+collision proxies. Other decorations are non-solid. Directional window geometry
+and wall-aligned fixture rendering remain approximations, listed in diagnostics.
+Walls currently stretch source overhead art vertically and use the lowest
+resolved wall art along stacked boundaries. Separate-map decks, source-linked
+elevators/stairs and interactive doors are not implemented.
+
+PK3 publication is staged so a failed package write retains the previous export.
+Source artwork attribution and revision are included under `docs/`. Open the PK3
+in Ultimate Doom Builder or SLADE for further editing (editor import still needs
+manual validation).
+
+### VRChat
+
+VRChat worlds are Unity projects built with the Worlds SDK, so the exporter emits
+an import bundle rather than uploading anything:
+
+1. Create a **Worlds** project with the VRChat Creator Companion.
+2. Extract `<map>.vrchat.zip` into the project, or copy the `Assets/SS13Maps`
+   folder from the `vrchat/` output directory.
+3. Run **Tools → SS13 Maps → Build VRChat scene** and choose the station's `gameplay.json`.
+    The editor importer creates materials, collision, spawn markers and a scene
+    descriptor, saving a new scene under `Assets/SS13Maps/<map>/`.
+4. Open the generated scene, review the world settings, and use
+   **Build & Test** from the SDK.
+
+The bundle contains one FBX (`Map.fbx`), per-material PNG atlases, material
+metadata, spawn/portal markers, separate floor/wall/window collision, UdonSharp
+travel and fall-recovery scripts, and double-sided opaque/cutout/transparent
+shaders. Decks are stacked at 4 m by default and tiles are 2 m; change them with
+`--vrchat-tile-meters` (minimum 1.5) and `--vrchat-level-height` (minimum 2.5 and
+tile width + 0.3). Inter-floor travel uses the generated portal markers; the
+exporter does not invent elevators or door animations.
+
+The FBX, scale, collision heights and package layout are verified by the Blender
+check below. The generated Unity scripts and an actual SDK Build & Test must be
+validated inside a Unity Worlds project; this repository cannot run Unity.
+
+### Game-export checks
+
+```powershell
+python -m unittest discover -s tests
+python tests/doom_runtime_fixture.py --output "<temporary fixture directory>" --start-zone 0
+blender --background --factory-startup --python-exit-code 1 --python tests/blender_game_exports_check.py
+```
+
+The Blender check builds a three-deck fixture, reimports the FBX, and checks deck
+spacing, collision at 0/4/8 m, floor holes, packaged assets and staging cleanup.
+The Doom fixture generates its own art: two floor materials, animated directional
+machines, tinted items, wall fixtures, glass/table proxies and a shaft across three
+decks. Regenerate with `--start-zone 1` or `2` to inspect upper-deck spawning. Load
+`fixture-<N>/dmi_fixture.pk3` and manually check walking, glass, travel lamps,
+animation and directional views.
+
 ## Browser map viewer
 
 Serve this folder over HTTP and open `index.html`, e.g.

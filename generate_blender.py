@@ -745,6 +745,10 @@ def arguments():
                          help="JSON type-prefix overrides for entity placement")
     parser.add_argument("--game-target", choices=("none", "doom", "vrchat", "both"), default="none",
                         help="Also generate playable GZDoom and/or Unity/VRChat source packages")
+    parser.add_argument("--doom-debug-portals", action="store_true",
+                        help="Add Doom exploration lamps linking disconnected regions/decks")
+    parser.add_argument("--doom-strict-assets", action="store_true",
+                        help="Fail Doom export on unresolved source art")
     parser.add_argument("--vrchat-tile-meters", type=float, default=2,
                         help="VRChat tile width in meters (minimum 1.5)")
     parser.add_argument("--vrchat-level-height", type=float, default=4,
@@ -865,7 +869,10 @@ def main():
     if game_doom:
         from export_doom import export_doom
         progress("Generating GZDoom gameplay map")
-        game_exports["doom"] = str(export_doom(game_layout, output.parent / "doom", source.stem))
+        game_exports["doom"] = str(export_doom(
+            game_layout, output.parent / "doom", source.stem,
+            cells=dmm.cells, assets=assets, rules=placement_rules,
+            debug_portals=args.doom_debug_portals, strict_assets=args.doom_strict_assets))
         print(f"GZDoom package: {game_exports['doom']}", flush=True)
     if game_vrchat:
         from export_vrchat import export_vrchat

@@ -8,6 +8,13 @@ import re
 
 
 @dataclass(frozen=True)
+class Atom:
+    """Ordered source atom and all mapped overrides, including unresolved expressions."""
+    path: str
+    overrides: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Cell:
     x: int
     y: int
@@ -20,6 +27,7 @@ class Cell:
     object_directions: tuple[int | None, ...] = ()
     object_overrides: tuple[dict[str, str], ...] = ()
     turf_overrides: dict[str, str] = field(default_factory=dict)
+    atoms: tuple[Atom, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -151,6 +159,10 @@ def _parse_symbols(text: str):
                 key: _literal_override(value) if _literal_override(value) is not None else value
                 for key, value in overrides.items() if key in ("dir", "color", "alpha")
             },
+            tuple(Atom(path, {
+                key: _literal_override(value) if _literal_override(value) is not None else value
+                for key, value in _overrides(entry).items()
+            }) for path, entry in zip(paths, entries)),
         )
     if not symbols:
         raise ValueError("No DMM symbol definitions found")
@@ -187,7 +199,7 @@ def parse_dmm_text(text: str) -> DmmMap:
                     raise ValueError(
                         f"Map at ({origin_x},{origin_y},{z}) uses unknown symbol {key!r}"
                     )
-                turf, objects, turf_icon, turf_icon_state, area, directions, overrides, turf_overrides = symbols[key]
+                turf, objects, turf_icon, turf_icon_state, area, directions, overrides, turf_overrides, atoms = symbols[key]
                 cells.append(
                     Cell(
                         x=origin_x + column // symbol_width,
@@ -201,6 +213,7 @@ def parse_dmm_text(text: str) -> DmmMap:
                         object_directions=directions,
                         object_overrides=overrides,
                         turf_overrides=turf_overrides,
+                        atoms=atoms,
                     )
                 )
     if not found_blocks:
