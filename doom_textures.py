@@ -34,7 +34,7 @@ def _paeth(left, above, corner):
 
 
 def decode_png(data):
-    """Decode a non-interlaced 8-bit PNG into (width, height, RGBA bytes)."""
+    """Decode a non-interlaced PNG into (width, height, RGBA bytes)."""
     width = height = depth = color = interlace = None
     palette = b""
     transparency = None
@@ -50,13 +50,16 @@ def decode_png(data):
             compressed.extend(body)
     if width is None or height is None:
         raise PngError("PNG has no IHDR")
-    if depth != 8 or interlace != 0:
+    if interlace != 0:
         raise PngError(f"Unsupported PNG bit depth/interlace: {depth}/{interlace}")
     channels = _CHANNELS.get(color)
     if channels is None:
         raise PngError(f"Unsupported PNG color type: {color}")
+    if depth not in ((1, 2, 4, 8) if color in (0, 3) else (8,)):
+        raise PngError(f"Unsupported PNG bit depth/interlace: {depth}/{interlace}")
     raw = zlib.decompress(bytes(compressed))
-    stride = width * channels
+    stride = (width * channels * depth + 7) // 8
+    filter_bpp = max(1, (channels * depth + 7) // 8)
     previous = bytearray(stride)
     rows = []
     position = 0
@@ -68,19 +71,19 @@ def decode_png(data):
         line = bytearray(raw[position:position + stride])
         position += stride
         if kind == 1:
-            for i in range(channels, stride):
-                line[i] = (line[i] + line[i - channels]) & 0xFF
+            for i in range(filter_bpp, stride):
+                line[i] = (line[i] + line[i - filter_bpp]) & 0xFF
         elif kind == 2:
             for i in range(stride):
                 line[i] = (line[i] + previous[i]) & 0xFF
         elif kind == 3:
             for i in range(stride):
-                left = line[i - channels] if i >= channels else 0
+                left = line[i - filter_bpp] if i >= filter_bpp else 0
                 line[i] = (line[i] + ((left + previous[i]) >> 1)) & 0xFF
         elif kind == 4:
             for i in range(stride):
-                left = line[i - channels] if i >= channels else 0
-                corner = previous[i - channels] if i >= channels else 0
+                left = line[i - filter_bpp] if i >= filter_bpp else 0
+                corner = previous[i - filter_bpp] if i >= filter_bpp else 0
                 line[i] = (line[i] + _paeth(left, previous[i], corner)) & 0xFF
         elif kind != 0:
             raise PngError(f"Unsupported PNG filter: {kind}")
@@ -90,7 +93,9 @@ def decode_png(data):
     transparent_gray = transparent_rgb = None
     if transparency is not None:
         if color == 0 and len(transparency) >= 2:
-            transparent_gray = struct.unpack(">H", transparency[:2])[0] & 0xFF
+            transparent_gray = struct.unpack(">H", transparency[:2])[0]
+            if depth == 8:
+                transparent_gray &= 0xFF
         elif color == 2 and len(transparency) >= 6:
             transparent_rgb = tuple(struct.unpack(">HHH", transparency[:6])[i] & 0xFF for i in range(3))
 
@@ -99,15 +104,23 @@ def decode_png(data):
         target = y * width * 4
         for x in range(width):
             index = target + x * 4
+            if depth < 8:
+                bit = x * depth
+                shift = 8 - depth - (bit & 7)
+                sample = (line[bit >> 3] >> shift) & ((1 << depth) - 1)
+            else:
+                sample = None
             if color == 0:
-                gray = line[x]
-                output[index:index + 4] = bytes((gray, gray, gray, 0 if gray == transparent_gray else 255))
+                gray = line[x] if depth == 8 else sample * 255 // ((1 << depth) - 1)
+                raw_gray = line[x] if depth == 8 else sample
+                output[index:index + 4] = bytes((gray, gray, gray,
+                                                 0 if raw_gray == transparent_gray else 255))
             elif color == 2:
                 red, green, blue = line[x * 3:x * 3 + 3]
                 alpha = 0 if transparent_rgb == (red, green, blue) else 255
                 output[index:index + 4] = bytes((red, green, blue, alpha))
             elif color == 3:
-                entry = line[x]
+                entry = line[x] if depth == 8 else sample
                 red, green, blue = palette[entry * 3:entry * 3 + 3]
                 alpha = transparency[entry] if transparency is not None and entry < len(transparency) else 255
                 output[index:index + 4] = bytes((red, green, blue, alpha))

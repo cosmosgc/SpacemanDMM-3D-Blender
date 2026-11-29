@@ -1,0 +1,907 @@
+{
+  "levels": [
+    1
+  ],
+  "origin": [
+    1,
+    1
+  ],
+  "zones": [
+    {
+      "index": 0,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 12595,
+      "spawn": [
+        130.0,
+        133.0
+      ],
+      "spawnName": "SS13_Spawn_0000",
+      "portalName": "SS13_Portal_0000",
+      "destination": null
+    },
+    {
+      "index": 1,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 53,
+      "spawn": [
+        77.0,
+        206.0
+      ],
+      "spawnName": "SS13_Spawn_0001",
+      "portalName": "SS13_Portal_0001",
+      "destination": null
+    },
+    {
+      "index": 2,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 34,
+      "spawn": [
+        106.0,
+        52.0
+      ],
+      "spawnName": "SS13_Spawn_0002",
+      "portalName": "SS13_Portal_0002",
+      "destination": null
+    },
+    {
+      "index": 3,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 29,
+      "spawn": [
+        98.0,
+        210.0
+      ],
+      "spawnName": "SS13_Spawn_0003",
+      "portalName": "SS13_Portal_0003",
+      "destination": null
+    },
+    {
+      "index": 4,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 15,
+      "spawn": [
+        161.0,
+        160.0
+      ],
+      "spawnName": "SS13_Spawn_0004",
+      "portalName": "SS13_Portal_0004",
+      "destination": null
+    },
+    {
+      "index": 5,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 8,
+      "spawn": [
+        110.0,
+        188.0
+      ],
+      "spawnName": "SS13_Spawn_0005",
+      "portalName": "SS13_Portal_0005",
+      "destination": null
+    },
+    {
+      "index": 6,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 8,
+      "spawn": [
+        191.0,
+        154.0
+      ],
+      "spawnName": "SS13_Spawn_0006",
+      "portalName": "SS13_Portal_0006",
+      "destination": null
+    },
+    {
+      "index": 7,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 8,
+      "spawn": [
+        194.0,
+        145.0
+      ],
+      "spawnName": "SS13_Spawn_0007",
+      "portalName": "SS13_Portal_0007",
+      "destination": null
+    },
+    {
+      "index": 8,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 6,
+      "spawn": [
+        188.0,
+        158.0
+      ],
+      "spawnName": "SS13_Spawn_0008",
+      "portalName": "SS13_Portal_0008",
+      "destination": null
+    },
+    {
+      "index": 9,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 5,
+      "spawn": [
+        161.0,
+        165.0
+      ],
+      "spawnName": "SS13_Spawn_0009",
+      "portalName": "SS13_Portal_0009",
+      "destination": null
+    },
+    {
+      "index": 10,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 4,
+      "spawn": [
+        85.0,
+        76.0
+      ],
+      "spawnName": "SS13_Spawn_0010",
+      "portalName": "SS13_Portal_0010",
+      "destination": null
+    },
+    {
+      "index": 11,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 4,
+      "spawn": [
+        108.0,
+        200.0
+      ],
+      "spawnName": "SS13_Spawn_0011",
+      "portalName": "SS13_Portal_0011",
+      "destination": null
+    },
+    {
+      "index": 12,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 4,
+      "spawn": [
+        171.0,
+        163.0
+      ],
+      "spawnName": "SS13_Spawn_0012",
+      "portalName": "SS13_Portal_0012",
+      "destination": null
+    },
+    {
+      "index": 13,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 4,
+      "spawn": [
+        191.0,
+        150.0
+      ],
+      "spawnName": "SS13_Spawn_0013",
+      "portalName": "SS13_Portal_0013",
+      "destination": null
+    },
+    {
+      "index": 14,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        38.0,
+        158.0
+      ],
+      "spawnName": "SS13_Spawn_0014",
+      "portalName": "SS13_Portal_0014",
+      "destination": null
+    },
+    {
+      "index": 15,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        40.0,
+        146.0
+      ],
+      "spawnName": "SS13_Spawn_0015",
+      "portalName": "SS13_Portal_0015",
+      "destination": null
+    },
+    {
+      "index": 16,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        53.0,
+        105.0
+      ],
+      "spawnName": "SS13_Spawn_0016",
+      "portalName": "SS13_Portal_0016",
+      "destination": null
+    },
+    {
+      "index": 17,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        84.0,
+        207.0
+      ],
+      "spawnName": "SS13_Spawn_0017",
+      "portalName": "SS13_Portal_0017",
+      "destination": null
+    },
+    {
+      "index": 18,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        114.0,
+        186.0
+      ],
+      "spawnName": "SS13_Spawn_0018",
+      "portalName": "SS13_Portal_0018",
+      "destination": null
+    },
+    {
+      "index": 19,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        121.0,
+        60.0
+      ],
+      "spawnName": "SS13_Spawn_0019",
+      "portalName": "SS13_Portal_0019",
+      "destination": null
+    },
+    {
+      "index": 20,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        134.0,
+        66.0
+      ],
+      "spawnName": "SS13_Spawn_0020",
+      "portalName": "SS13_Portal_0020",
+      "destination": null
+    },
+    {
+      "index": 21,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 3,
+      "spawn": [
+        203.0,
+        101.0
+      ],
+      "spawnName": "SS13_Spawn_0021",
+      "portalName": "SS13_Portal_0021",
+      "destination": null
+    },
+    {
+      "index": 22,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        89.0,
+        176.0
+      ],
+      "spawnName": "SS13_Spawn_0022",
+      "portalName": "SS13_Portal_0022",
+      "destination": null
+    },
+    {
+      "index": 23,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        89.0,
+        182.0
+      ],
+      "spawnName": "SS13_Spawn_0023",
+      "portalName": "SS13_Portal_0023",
+      "destination": null
+    },
+    {
+      "index": 24,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        92.0,
+        176.0
+      ],
+      "spawnName": "SS13_Spawn_0024",
+      "portalName": "SS13_Portal_0024",
+      "destination": null
+    },
+    {
+      "index": 25,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        107.0,
+        145.0
+      ],
+      "spawnName": "SS13_Spawn_0025",
+      "portalName": "SS13_Portal_0025",
+      "destination": null
+    },
+    {
+      "index": 26,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        118.0,
+        115.0
+      ],
+      "spawnName": "SS13_Spawn_0026",
+      "portalName": "SS13_Portal_0026",
+      "destination": null
+    },
+    {
+      "index": 27,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        125.0,
+        181.0
+      ],
+      "spawnName": "SS13_Spawn_0027",
+      "portalName": "SS13_Portal_0027",
+      "destination": null
+    },
+    {
+      "index": 28,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        164.0,
+        67.0
+      ],
+      "spawnName": "SS13_Spawn_0028",
+      "portalName": "SS13_Portal_0028",
+      "destination": null
+    },
+    {
+      "index": 29,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 2,
+      "spawn": [
+        192.0,
+        147.0
+      ],
+      "spawnName": "SS13_Spawn_0029",
+      "portalName": "SS13_Portal_0029",
+      "destination": null
+    },
+    {
+      "index": 30,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        43.0,
+        158.0
+      ],
+      "spawnName": "SS13_Spawn_0030",
+      "portalName": "SS13_Portal_0030",
+      "destination": null
+    },
+    {
+      "index": 31,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        54.0,
+        103.0
+      ],
+      "spawnName": "SS13_Spawn_0031",
+      "portalName": "SS13_Portal_0031",
+      "destination": null
+    },
+    {
+      "index": 32,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        189.0
+      ],
+      "spawnName": "SS13_Spawn_0032",
+      "portalName": "SS13_Portal_0032",
+      "destination": null
+    },
+    {
+      "index": 33,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        192.0
+      ],
+      "spawnName": "SS13_Spawn_0033",
+      "portalName": "SS13_Portal_0033",
+      "destination": null
+    },
+    {
+      "index": 34,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        195.0
+      ],
+      "spawnName": "SS13_Spawn_0034",
+      "portalName": "SS13_Portal_0034",
+      "destination": null
+    },
+    {
+      "index": 35,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        198.0
+      ],
+      "spawnName": "SS13_Spawn_0035",
+      "portalName": "SS13_Portal_0035",
+      "destination": null
+    },
+    {
+      "index": 36,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        201.0
+      ],
+      "spawnName": "SS13_Spawn_0036",
+      "portalName": "SS13_Portal_0036",
+      "destination": null
+    },
+    {
+      "index": 37,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        73.0,
+        204.0
+      ],
+      "spawnName": "SS13_Spawn_0037",
+      "portalName": "SS13_Portal_0037",
+      "destination": null
+    },
+    {
+      "index": 38,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        74.0,
+        165.0
+      ],
+      "spawnName": "SS13_Spawn_0038",
+      "portalName": "SS13_Portal_0038",
+      "destination": null
+    },
+    {
+      "index": 39,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        77.0,
+        158.0
+      ],
+      "spawnName": "SS13_Spawn_0039",
+      "portalName": "SS13_Portal_0039",
+      "destination": null
+    },
+    {
+      "index": 40,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        81.0,
+        211.0
+      ],
+      "spawnName": "SS13_Spawn_0040",
+      "portalName": "SS13_Portal_0040",
+      "destination": null
+    },
+    {
+      "index": 41,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        83.0,
+        180.0
+      ],
+      "spawnName": "SS13_Spawn_0041",
+      "portalName": "SS13_Portal_0041",
+      "destination": null
+    },
+    {
+      "index": 42,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        86.0,
+        79.0
+      ],
+      "spawnName": "SS13_Spawn_0042",
+      "portalName": "SS13_Portal_0042",
+      "destination": null
+    },
+    {
+      "index": 43,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        91.0,
+        136.0
+      ],
+      "spawnName": "SS13_Spawn_0043",
+      "portalName": "SS13_Portal_0043",
+      "destination": null
+    },
+    {
+      "index": 44,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        93.0,
+        64.0
+      ],
+      "spawnName": "SS13_Spawn_0044",
+      "portalName": "SS13_Portal_0044",
+      "destination": null
+    },
+    {
+      "index": 45,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        93.0,
+        80.0
+      ],
+      "spawnName": "SS13_Spawn_0045",
+      "portalName": "SS13_Portal_0045",
+      "destination": null
+    },
+    {
+      "index": 46,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        94.0,
+        79.0
+      ],
+      "spawnName": "SS13_Spawn_0046",
+      "portalName": "SS13_Portal_0046",
+      "destination": null
+    },
+    {
+      "index": 47,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        94.0,
+        181.0
+      ],
+      "spawnName": "SS13_Spawn_0047",
+      "portalName": "SS13_Portal_0047",
+      "destination": null
+    },
+    {
+      "index": 48,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        110.0,
+        92.0
+      ],
+      "spawnName": "SS13_Spawn_0048",
+      "portalName": "SS13_Portal_0048",
+      "destination": null
+    },
+    {
+      "index": 49,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        118.0,
+        194.0
+      ],
+      "spawnName": "SS13_Spawn_0049",
+      "portalName": "SS13_Portal_0049",
+      "destination": null
+    },
+    {
+      "index": 50,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        123.0,
+        92.0
+      ],
+      "spawnName": "SS13_Spawn_0050",
+      "portalName": "SS13_Portal_0050",
+      "destination": null
+    },
+    {
+      "index": 51,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        142.0,
+        52.0
+      ],
+      "spawnName": "SS13_Spawn_0051",
+      "portalName": "SS13_Portal_0051",
+      "destination": null
+    },
+    {
+      "index": 52,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        143.0,
+        25.0
+      ],
+      "spawnName": "SS13_Spawn_0052",
+      "portalName": "SS13_Portal_0052",
+      "destination": null
+    },
+    {
+      "index": 53,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        143.0,
+        39.0
+      ],
+      "spawnName": "SS13_Spawn_0053",
+      "portalName": "SS13_Portal_0053",
+      "destination": null
+    },
+    {
+      "index": 54,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        146.0,
+        22.0
+      ],
+      "spawnName": "SS13_Spawn_0054",
+      "portalName": "SS13_Portal_0054",
+      "destination": null
+    },
+    {
+      "index": 55,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        147.0,
+        140.0
+      ],
+      "spawnName": "SS13_Spawn_0055",
+      "portalName": "SS13_Portal_0055",
+      "destination": null
+    },
+    {
+      "index": 56,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        153.0,
+        58.0
+      ],
+      "spawnName": "SS13_Spawn_0056",
+      "portalName": "SS13_Portal_0056",
+      "destination": null
+    },
+    {
+      "index": 57,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        154.0,
+        22.0
+      ],
+      "spawnName": "SS13_Spawn_0057",
+      "portalName": "SS13_Portal_0057",
+      "destination": null
+    },
+    {
+      "index": 58,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        157.0,
+        25.0
+      ],
+      "spawnName": "SS13_Spawn_0058",
+      "portalName": "SS13_Portal_0058",
+      "destination": null
+    },
+    {
+      "index": 59,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        157.0,
+        39.0
+      ],
+      "spawnName": "SS13_Spawn_0059",
+      "portalName": "SS13_Portal_0059",
+      "destination": null
+    },
+    {
+      "index": 60,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        161.0,
+        68.0
+      ],
+      "spawnName": "SS13_Spawn_0060",
+      "portalName": "SS13_Portal_0060",
+      "destination": null
+    },
+    {
+      "index": 61,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        172.0,
+        112.0
+      ],
+      "spawnName": "SS13_Spawn_0061",
+      "portalName": "SS13_Portal_0061",
+      "destination": null
+    },
+    {
+      "index": 62,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        175.0,
+        140.0
+      ],
+      "spawnName": "SS13_Spawn_0062",
+      "portalName": "SS13_Portal_0062",
+      "destination": null
+    },
+    {
+      "index": 63,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        177.0,
+        98.0
+      ],
+      "spawnName": "SS13_Spawn_0063",
+      "portalName": "SS13_Portal_0063",
+      "destination": null
+    },
+    {
+      "index": 64,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        181.0,
+        68.0
+      ],
+      "spawnName": "SS13_Spawn_0064",
+      "portalName": "SS13_Portal_0064",
+      "destination": null
+    },
+    {
+      "index": 65,
+      "z": 1,
+      "levelIndex": 0,
+      "tiles": 1,
+      "spawn": [
+        188.0,
+        123.0
+      ],
+      "spawnName": "SS13_Spawn_0065",
+      "portalName": "SS13_Portal_0065",
+      "destination": null
+    }
+  ],
+  "format": "GZDoom UDMF",
+  "tileUnits": 64,
+  "levelHeight": 128,
+  "solid3dFloors": [],
+  "sectors": 6290,
+  "linedefs": 24985,
+  "mode": "textured exploration",
+  "textured": true,
+  "validation": {
+    "valid": true,
+    "sectors": 6290,
+    "lines": 24985,
+    "things": 8898,
+    "closedBoundaries": true
+  },
+  "startZone": 0,
+  "portalPolicy": "none; isolated regions reported",
+  "deckMapping": [
+    {
+      "sourceZ": 1,
+      "base": 0
+    }
+  ],
+  "textures": 3319,
+  "sprites": 3648,
+  "actorClasses": 1460,
+  "animatedSurfaces": 37,
+  "animatedActors": 110,
+  "props": 8831,
+  "propStats": {
+    "baked_floor_objects": 11196,
+    "props": 8831,
+    "outside_floor": 336,
+    "skipped": 14126,
+    "open_doors": 1262,
+    "missing_wall_support": 306,
+    "missing": 3
+  }
+}

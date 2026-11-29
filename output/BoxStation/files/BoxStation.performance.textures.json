@@ -967,5 +967,8 @@
     "game_fixtures": 784,
     "overview_camera": true
   },
-  "proxy_geometry_hidden_by_default": true
+  "proxy_geometry_hidden_by_default": true,
+  "game_exports": {
+    "doom": "C:\\Wemp\\nginx\\html\\Statbus\\3Dmaps\\output\\BoxStation\\doom\\BoxStation.pk3"
+  }
 }

@@ -22,6 +22,25 @@ def solid(width, height, color):
 
 
 class PngTests(unittest.TestCase):
+    def test_decode_four_bit_palette_png(self):
+        def chunk(kind, body):
+            return (struct.pack(">I", len(body)) + kind + body +
+                    struct.pack(">I", zlib.crc32(kind + body) & 0xffffffff))
+
+        # Three 4-bit palette indices (1, 2, 3), padded in the low nibble.
+        data = (b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", 3, 1, 4, 3, 0, 0, 0))
+                + chunk(b"PLTE", bytes((10, 20, 30, 40, 50, 60, 70, 80, 90,
+                                         100, 110, 120)))
+                + chunk(b"tRNS", bytes((255, 128, 0, 255)))
+                + chunk(b"IDAT", zlib.compress(b"\x00\x12\x30"))
+                + chunk(b"IEND", b""))
+        width, height, pixels = decode_png(data)
+        self.assertEqual((width, height), (3, 1))
+        self.assertEqual(pixels, bytes((40, 50, 60, 128,
+                                        70, 80, 90, 0,
+                                        100, 110, 120, 255)))
+
     def test_international_dmi_metadata_and_unrelated_text_chunks(self):
         from source_assets import read_dmi_info
         def chunk(kind, body):
